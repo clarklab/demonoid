@@ -27,13 +27,13 @@ export function init(canvas) {
 // Virtual button states from touch
 const touchButtons = {
     left: false, right: false, up: false, down: false,
-    action: false, jump: false, interact: false
+    action: false, jump: false, interact: false, help: false
 };
 
 // Track single-frame "just pressed" for touch (mirrors justPressed for keyboard)
 const touchJustPressed = {
     left: false, right: false, up: false, down: false,
-    action: false, jump: false, interact: false
+    action: false, jump: false, interact: false, help: false
 };
 
 let touchActive = false;
@@ -91,6 +91,12 @@ function handleTouchZone(x, y, pressed, canvas) {
     const h = canvas.clientHeight;
     const relX = x / w;
     const relY = y / h;
+
+    // Help button zone - top-right corner (small ? button)
+    if (relX > 0.88 && relY < 0.08) {
+        touchButtons.help = pressed;
+        return; // Don't trigger other actions
+    }
 
     // Left side = D-pad
     if (relX < 0.4) {
@@ -153,6 +159,7 @@ export function wasPressed(action) {
         case 'interact': return justPressed['KeyE'] || justPressed['Enter'] || touchJustPressed.interact;
         case 'inventory': return justPressed['KeyI'] || justPressed['Tab'];
         case 'escape': return justPressed['Escape'];
+        case 'help': return justPressed['KeyH'] || touchJustPressed.help;
         case '1': return justPressed['Digit1'];
         case '2': return justPressed['Digit2'];
         case '3': return justPressed['Digit3'];
