@@ -261,7 +261,11 @@ function drawTitle() {
     }
 
     // Controls
-    renderer.drawText('WASD/Arrows: Move  |  J/Z: Mine  |  K/X: Attack  |  E: Interact  |  Space: Jump', w / 2, h - 60, '#555', 10, 'center');
+    if (input.isTouchActive()) {
+        renderer.drawText('Tap to start  |  Left side: D-pad  |  Right side: Actions', w / 2, h - 60, '#555', 10, 'center');
+    } else {
+        renderer.drawText('WASD/Arrows: Move  |  J/Z: Mine  |  K/X: Attack  |  E: Interact  |  Space: Jump', w / 2, h - 60, '#555', 10, 'center');
+    }
     renderer.drawText('Inspired by Demonoid: Messenger of Death (1981)', w / 2, h - 30, '#443322', 9, 'center');
 }
 
@@ -851,7 +855,7 @@ function drawDeath() {
 
     renderer.drawText('YOU DIED', w / 2, h / 2 + 10, '#ff3333', 28, 'center');
     renderer.drawText('Lost 25% of carried resources', w / 2, h / 2 + 45, '#aa4444', 14, 'center');
-    renderer.drawText('Press [E] to respawn at surface', w / 2, h / 2 + 80, '#666', 12, 'center');
+    renderer.drawText(input.isTouchActive() ? 'Tap to respawn at surface' : 'Press [E] to respawn at surface', w / 2, h / 2 + 80, '#666', 12, 'center');
 }
 
 // ===================== BOSS =====================
@@ -884,7 +888,7 @@ function drawVictory() {
     renderer.drawText(`Money Earned: $${player.money}`, w / 2, h * 0.78, '#c0a060', 14, 'center');
     renderer.drawText(`Play Time: ${formatTime(playTime)}`, w / 2, h * 0.83, '#c0a060', 14, 'center');
 
-    renderer.drawText('Press [E] to return to title', w / 2, h * 0.92, '#666', 12, 'center');
+    renderer.drawText(input.isTouchActive() ? 'Tap to return to title' : 'Press [E] to return to title', w / 2, h * 0.92, '#666', 12, 'center');
     renderer.drawText('Que la mano no te atrape!', w / 2, h * 0.97, '#443322', 10, 'center');
 }
 
