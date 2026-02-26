@@ -162,7 +162,7 @@ export class DialogueSystem {
         if (this.waitingForInput) {
             const blinkAlpha = Math.sin(Date.now() / 200) * 0.5 + 0.5;
             ctx.globalAlpha = blinkAlpha;
-            renderer.drawText('[E] Continue', boxX + boxW - 100, boxY + boxH - 15, '#c0a060', 10);
+            renderer.drawText(input.isTouchActive() ? 'Tap to continue' : '[E] Continue', boxX + boxW - 100, boxY + boxH - 15, '#c0a060', 10);
             ctx.globalAlpha = 1;
         }
     }

@@ -225,6 +225,11 @@ export class ShopSystem {
         }
 
         // Controls hint
-        renderer.drawText('[Arrow keys] Browse  [E/Enter] Buy  [Esc] Close', w / 2, h - 40, '#666', 11, 'center');
+        renderer.drawText(
+            input.isTouchActive()
+                ? 'D-pad: Browse  |  Tap: Buy'
+                : '[Arrow keys] Browse  [E/Enter] Buy  [Esc] Close',
+            w / 2, h - 40, '#666', 11, 'center'
+        );
     }
 }
