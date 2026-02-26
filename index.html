@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Demonoid: Miner Hands</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body {
+            width: 100%; height: 100%;
+            overflow: hidden;
+            background: #000;
+            font-family: 'Courier New', monospace;
+            touch-action: none;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        #gameCanvas {
+            display: block;
+            width: 100%; height: 100%;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+        }
+        #loadingScreen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #0a0a0a;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            z-index: 1000;
+            color: #c0a060;
+            font-family: 'Courier New', monospace;
+        }
+        #loadingScreen h1 {
+            font-size: 2em;
+            text-shadow: 0 0 20px #ff4400, 0 0 40px #880000;
+            margin-bottom: 8px;
+            letter-spacing: 4px;
+        }
+        #loadingScreen h2 {
+            font-size: 1.1em;
+            color: #886644;
+            margin-bottom: 30px;
+            letter-spacing: 2px;
+        }
+        #loadBar {
+            width: 300px; height: 20px;
+            border: 2px solid #c0a060;
+            border-radius: 4px;
+            overflow: hidden;
+            background: #1a1a1a;
+        }
+        #loadBarFill {
+            width: 0%; height: 100%;
+            background: linear-gradient(90deg, #ff6600, #ffaa00);
+            transition: width 0.1s;
+        }
+        #loadText {
+            margin-top: 10px;
+            font-size: 0.8em;
+            color: #886644;
+        }
+    </style>
+</head>
+<body>
+    <div id="loadingScreen">
+        <h1>DEMONOID</h1>
+        <h2>MINER HANDS</h2>
+        <div id="loadBar"><div id="loadBarFill"></div></div>
+        <div id="loadText">Loading assets...</div>
+    </div>
+    <canvas id="gameCanvas"></canvas>
+    <script type="module" src="src/main.js"></script>
+</body>
+</html>
