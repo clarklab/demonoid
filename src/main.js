@@ -40,6 +40,7 @@ let titleSelection = 0;
 let autoSaveTimer = 60;
 let curseEffectIntensity = 0;
 let screenTransition = { active: false, alpha: 0, target: '', callback: null };
+let helpOpen = false;
 
 // Enemy management
 let enemySpawnTimer = 0;
@@ -168,8 +169,21 @@ function gameLoop(timestamp) {
             drawVictory();
             if (input.wasPressed('interact') || input.wasPressed('action')) {
                 gameState = 'TITLE';
+                helpOpen = false;
             }
             break;
+    }
+
+    // Help toggle (works in gameplay states)
+    if (gameState !== 'LOADING' && gameState !== 'TITLE') {
+        if (input.wasPressed('help')) {
+            helpOpen = !helpOpen;
+        }
+        if (helpOpen) {
+            drawHelp();
+        } else {
+            drawHelpButton();
+        }
     }
 
     // Screen transitions
@@ -263,14 +277,17 @@ function drawTitle() {
     // Controls
     if (input.isTouchActive()) {
         renderer.drawText('Tap to start  |  Left side: D-pad  |  Right side: Actions', w / 2, h - 60, '#555', 10, 'center');
+        renderer.drawText('Tap [?] in-game for help', w / 2, h - 45, '#555', 9, 'center');
     } else {
         renderer.drawText('WASD/Arrows: Move  |  J/Z: Mine  |  K/X: Attack  |  E: Interact  |  Space: Jump', w / 2, h - 60, '#555', 10, 'center');
+        renderer.drawText('Press [H] in-game for help', w / 2, h - 45, '#555', 9, 'center');
     }
     renderer.drawText('Inspired by Demonoid: Messenger of Death (1981)', w / 2, h - 30, '#443322', 9, 'center');
 }
 
 // ===================== SURFACE =====================
 function updateSurface(dt) {
+    if (helpOpen) return;
     playTime += dt;
 
     if (dialogue.active) {
@@ -433,6 +450,7 @@ function enterMine() {
 
 // ===================== MINE =====================
 function updateMine(dt) {
+    if (helpOpen) return;
     playTime += dt;
 
     if (dialogue.active) {
@@ -949,6 +967,178 @@ function drawInteractionHints() {
         const hintY = player.y - camera.y + renderer.getHeight() / 2 + shakeOff.y - 30;
         renderer.drawText('[E] Talk to ' + npc.name, hintX + player.width / 2, hintY, '#ffcc00', 11, 'center');
     }
+}
+
+// ===================== HELP =====================
+function drawHelpButton() {
+    const w = renderer.getWidth();
+    const ctx = renderer.getCtx();
+
+    // Small "?" button in top-right corner
+    const btnX = w - 38;
+    const btnY = 8;
+    const btnSize = 30;
+
+    ctx.fillStyle = 'rgba(0,0,0,0.5)';
+    ctx.beginPath();
+    ctx.arc(btnX + btnSize / 2, btnY + btnSize / 2, btnSize / 2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#c0a060';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(btnX + btnSize / 2, btnY + btnSize / 2, btnSize / 2, 0, Math.PI * 2);
+    ctx.stroke();
+
+    renderer.drawText('?', btnX + btnSize / 2, btnY + btnSize / 2 + 5, '#c0a060', 16, 'center');
+}
+
+function drawHelp() {
+    const w = renderer.getWidth();
+    const h = renderer.getHeight();
+    const ctx = renderer.getCtx();
+    const isTouch = input.isTouchActive();
+
+    // Dim overlay
+    ctx.fillStyle = 'rgba(0,0,0,0.85)';
+    ctx.fillRect(0, 0, w, h);
+
+    // Panel
+    const panelW = Math.min(w - 40, 520);
+    const panelH = Math.min(h - 40, 520);
+    const panelX = (w - panelW) / 2;
+    const panelY = (h - panelH) / 2;
+
+    // Panel background
+    ctx.fillStyle = 'rgba(20,15,10,0.95)';
+    ctx.fillRect(panelX, panelY, panelW, panelH);
+    ctx.strokeStyle = '#c0a060';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(panelX, panelY, panelW, panelH);
+    ctx.strokeStyle = '#6b5030';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(panelX + 4, panelY + 4, panelW - 8, panelH - 8);
+
+    // Title
+    renderer.drawText('HELP & CONTROLS', w / 2, panelY + 30, '#ffcc00', 20, 'center');
+
+    // Divider
+    ctx.strokeStyle = '#6b5030';
+    ctx.beginPath();
+    ctx.moveTo(panelX + 20, panelY + 45);
+    ctx.lineTo(panelX + panelW - 20, panelY + 45);
+    ctx.stroke();
+
+    let y = panelY + 70;
+    const leftX = panelX + 20;
+    const lineH = 22;
+
+    if (isTouch) {
+        // Touch controls diagram
+        renderer.drawText('TOUCH CONTROLS', w / 2, y, '#c0a060', 14, 'center');
+        y += lineH + 4;
+
+        // Draw touch zone diagram
+        const diagW = Math.min(panelW - 60, 280);
+        const diagH = diagW * 0.55;
+        const diagX = (w - diagW) / 2;
+        const diagY = y;
+
+        // Screen outline
+        ctx.strokeStyle = '#555';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(diagX, diagY, diagW, diagH);
+
+        // Left zone - D-pad (40%)
+        ctx.fillStyle = 'rgba(60,120,200,0.2)';
+        ctx.fillRect(diagX, diagY, diagW * 0.4, diagH);
+        ctx.strokeStyle = 'rgba(60,120,200,0.4)';
+        ctx.strokeRect(diagX, diagY, diagW * 0.4, diagH);
+        renderer.drawText('D-PAD', diagX + diagW * 0.2, diagY + diagH * 0.35, '#4488cc', 10, 'center');
+        renderer.drawText('Move', diagX + diagW * 0.2, diagY + diagH * 0.55, '#4488cc', 9, 'center');
+
+        // Center zone - Interact (20%)
+        ctx.fillStyle = 'rgba(200,160,60,0.2)';
+        ctx.fillRect(diagX + diagW * 0.4, diagY, diagW * 0.2, diagH);
+        ctx.strokeStyle = 'rgba(200,160,60,0.4)';
+        ctx.strokeRect(diagX + diagW * 0.4, diagY, diagW * 0.2, diagH);
+        renderer.drawText('TAP', diagX + diagW * 0.5, diagY + diagH * 0.35, '#c0a060', 9, 'center');
+        renderer.drawText('Interact', diagX + diagW * 0.5, diagY + diagH * 0.55, '#c0a060', 8, 'center');
+
+        // Right zone - top (interact)
+        ctx.fillStyle = 'rgba(200,160,60,0.15)';
+        ctx.fillRect(diagX + diagW * 0.6, diagY, diagW * 0.4, diagH * 0.6);
+        ctx.strokeStyle = 'rgba(200,160,60,0.3)';
+        ctx.strokeRect(diagX + diagW * 0.6, diagY, diagW * 0.4, diagH * 0.6);
+        renderer.drawText('Attack', diagX + diagW * 0.8, diagY + diagH * 0.3, '#cc8844', 9, 'center');
+
+        // Right zone - bottom left (jump)
+        ctx.fillStyle = 'rgba(60,200,60,0.2)';
+        ctx.fillRect(diagX + diagW * 0.6, diagY + diagH * 0.6, diagW * 0.25, diagH * 0.4);
+        ctx.strokeStyle = 'rgba(60,200,60,0.4)';
+        ctx.strokeRect(diagX + diagW * 0.6, diagY + diagH * 0.6, diagW * 0.25, diagH * 0.4);
+        renderer.drawText('Jump', diagX + diagW * 0.725, diagY + diagH * 0.82, '#44cc44', 9, 'center');
+
+        // Right zone - bottom right (action/mine)
+        ctx.fillStyle = 'rgba(200,60,60,0.2)';
+        ctx.fillRect(diagX + diagW * 0.85, diagY + diagH * 0.6, diagW * 0.15, diagH * 0.4);
+        ctx.strokeStyle = 'rgba(200,60,60,0.4)';
+        ctx.strokeRect(diagX + diagW * 0.85, diagY + diagH * 0.6, diagW * 0.15, diagH * 0.4);
+        renderer.drawText('Mine', diagX + diagW * 0.925, diagY + diagH * 0.82, '#cc4444', 9, 'center');
+
+        y = diagY + diagH + lineH + 4;
+    } else {
+        // Keyboard controls
+        renderer.drawText('KEYBOARD CONTROLS', w / 2, y, '#c0a060', 14, 'center');
+        y += lineH + 4;
+
+        const controls = [
+            ['WASD / Arrows', 'Move'],
+            ['Space', 'Jump'],
+            ['J / Z', 'Mine / Dig'],
+            ['K / X', 'Attack'],
+            ['E / Enter', 'Interact / Use item'],
+            ['1-4', 'Switch tool / inventory slot'],
+            ['I / Tab', 'Cycle inventory'],
+            ['H', 'Toggle this help screen'],
+        ];
+        for (const [key, desc] of controls) {
+            renderer.drawText(key, leftX + 10, y, '#ffcc00', 11, 'left');
+            renderer.drawText(desc, leftX + 150, y, '#ccc', 11, 'left');
+            y += lineH;
+        }
+    }
+
+    // Game tips section
+    y += 6;
+    ctx.strokeStyle = '#6b5030';
+    ctx.beginPath();
+    ctx.moveTo(panelX + 20, y - 4);
+    ctx.lineTo(panelX + panelW - 20, y - 4);
+    ctx.stroke();
+
+    renderer.drawText('HOW TO PLAY', w / 2, y + 12, '#c0a060', 14, 'center');
+    y += lineH + 14;
+
+    const tips = [
+        'Walk to buildings and press Interact to enter.',
+        'Go to the Mine Entrance and press Down to descend.',
+        'Mine ores underground and sell them at the Shop.',
+        'Buy tools, supplies, and upgrades to go deeper.',
+        'Watch your Oxygen, Energy, and Health bars!',
+        'Rest at Home to fully heal. Repair tools at Garage.',
+        'Defeat La Mano del Diablo at 700m to win!',
+    ];
+
+    for (const tip of tips) {
+        if (y + lineH > panelY + panelH - 30) break;
+        renderer.drawText(tip, w / 2, y, '#999', 10, 'center');
+        y += lineH - 4;
+    }
+
+    // Close hint
+    const closeText = isTouch ? 'Tap [?] to close' : 'Press [H] to close';
+    renderer.drawText(closeText, w / 2, panelY + panelH - 16, '#666', 11, 'center');
 }
 
 // ===================== TRANSITIONS =====================
